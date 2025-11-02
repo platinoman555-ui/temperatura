@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ESP Datalogging Firebase App</title>
+
+    <script src="https://code.highcharts.com/highcharts.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.7.2/css/all.css" integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr" crossorigin="anonymous">
+    <script src="https://cdn.rawgit.com/Mikhus/canvas-gauges/gh-pages/download/2.1.7/all/gauge.min.js"></script>
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" type="text/css" href="style.css">
+
+  </head>
+
+  <body>
+
+    <div class="topnav">
+      <h1>Sensor Readings App <i class="fas fa-clipboard-list"></i></h1>
+    </div>
+
+    <div id="authentication-bar" style="display: none;">
+      <p><span id="authentication-status">User logged in</span>
+        <span id="user-details">USEREMAIL</span>
+        <a href="/" id="logout-link">(logout)</a>
+      </p>
+    </div>
+
+    <form id="login-form" style="display: block;">
+      <div class="form-elements-container">
+        <h3>Login</h3>
+        <label for="input-email"><b>Email</b></label>
+        <input type="text" placeholder="Enter Email" id="input-email" required>
+
+        <label for="input-password"><b>Password</b></label>
+        <input type="password" placeholder="Enter Password" id="input-password" required>
+
+        <button type="submit" id="login-button">Login</button>
+        <p id="error-message" style="color:red;"></p>
+        <p>¿No tienes una cuenta? <a href="#" id="show-signup">Regístrate</a></p>
+      </div>
+    </form>
+
+    <form id="signup-form" style="display: none;">
+        <div class="form-elements-container">
+          <h3>Crear Cuenta</h3>
+          <label for="signup-nombre"><b>Nombre Completo</b></label>
+          <input type="text" placeholder="Ingrese su nombre completo" id="signup-nombre" required>
+
+          <label for="signup-email"><b>Email</b></label>
+          <input type="email" placeholder="Ingrese su email" id="signup-email" required>
+
+          <label for="signup-password"><b>Contraseña</b></label>
+          <input type="password" placeholder="Ingrese su contraseña" id="signup-password" required pattern=".{6,}" title="La contraseña debe tener al menos 6 caracteres">
+
+          <label for="signup-confirm-password"><b>Confirmar Contraseña</b></label>
+          <input type="password" placeholder="Confirme su contraseña" id="signup-confirm-password" required>
+
+          <label for="signup-telefono"><b>Teléfono</b></label>
+          <input type="tel" placeholder="Ingrese su teléfono" id="signup-telefono">
+
+          <label for="signup-rol"><b>Rol de Usuario</b></label>
+          <select id="signup-rol" required>
+            <option value="">Seleccione un rol</option>
+            <option value="admin">Administrador</option>
+            <option value="user">Usuario</option>
+            <option value="viewer">Visualizador</option>
+          </select>
+
+          <button type="submit" id="signup-button">Crear Cuenta</button>
+          <p id="signup-error-message" style="color:red;"></p>
+          <p>¿Ya tienes una cuenta? <a href="#" id="show-login">Inicia Sesión</a></p>
+        </div>
+    </form>
+
+
+    <div class="content-sign-in" id="content-sign-in" style="display: none;">
+
+      <p><span class ="date-time">Last update: <span id="lastUpdate"></span></span></p>
+      <p>
+        Cards: <input type="checkbox" id="cards-checkbox" name="cards-checkbox" checked>
+        Gauges: <input type="checkbox" id="gauges-checkbox" name="gauges-checkbox" checked>
+        Charts: <input type="checkbox" id="charts-checkbox" name="charts-checkbox" unchecked>
+      </p>
+      <div id="cards-div">
+        <div class="cards">
+          <div class="card">
+            <p><i class="fas fa-thermometer-half" style="color:#059e8a;"></i> TEMPERATURE</p>
+            <p><span class="reading"><span id="temp"></span> &deg;C</span></p>
+          </div>
+          <div class="card">
+            <p><i class="fas fa-angle-double-down" style="color:#e1e437;"></i> PRESSURE</p>
+            <p><span class="reading"><span id="pres"></span> hPa</span></p>
+          </div>
+          <div class="card">
+            <p><i class="fas fa-wind" style="color:#0077be;"></i> AC CONTROL</p>
+            <p>Estado: <span id="ac-power-status">OFF</span></p>
+            <p>
+              <button id="ac-power-btn">Turn ON</button>
+              <button id="ac-temp-up-btn">Temp +</button>
+              <button id="ac-temp-down-btn">Temp -</button>
+            </p>
+          </div>
+        </div>
+      </div>
+      <div id ="gauges-div">
+        <div class="cards">
+          <div class="card">
+            <canvas id="gauge-temperature"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div id="charts-div" style="display:none">
+        <div>
+          <p> Number of readings: <input type="number" id="charts-range"></p>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <p><i class="fas fa-thermometer-half" style="color:#059e8a;"></i> TEMPERATURE CHART</p>
+            <div id="chart-temperature" class="chart-container"></div>
+          </div>
+        </div>
+        <div class="cards">
+          <div class="card">
+            <p><i class="fas fa-angle-double-down" style="color:#e1e437;"></i> PRESSURE CHART</p>
+            <div id="chart-pressure" class="chart-container"></div>
+          </div>
+        </div>
+      </div>
+
+    <p>
+      <button id="view-data-button">View all data</button>
+      <button id="hide-data-button" style= "display:none;">Hide data</button>
+      <button id="delete-button" class="deletebtn">Delete data</button>
+    </p>
+    <div id="delete-modal" class="modal" sytle="display:none">
+      <span onclick = "document.getElementById('delete-modal').style.display='none'" class="close" title="Close Modal">×</span>
+      <form id= "delete-data-form" class="modal-content" action="/">
+        <div class="container">
+          <h1>Delete Data</h1>
+          <p>Are you sure you want to delete all data from database?</p>
+          <div class="clearfix">
+            <button type="button" onclick="document.getElementById('delete-modal').style.display='none'" class="cancelbtn">Cancel</button>
+            <button type="submit" onclick="document.getElementById('delete-modal').style.display='none'" class="deletebtn">Delete</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class ="cards">
+      <div class="card" id="table-container" style= "display:none;">
+        <table id="readings-table">
+            <tr id="theader">
+              <th>Timestamp</th>
+              <th>Temp (ºC)</th>
+              <th>Pres (hPa)</th>
+            </tr>
+            <tbody id="tbody">
+            </tbody>
+        </table>
+        <p><button id="load-data" style= "display:none;">More results...</button></p>
+      </div>
+    </div>
+  </div>
+
+    <!-- Load main module first (exports auth), then the auth handler -->
+    <script type="module" src="scripts/index.js"></script>
+    <script type="module" src="scripts/auth.js"></script>
+
+  </body>
+</html>
